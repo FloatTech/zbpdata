@@ -46,3 +46,4 @@ jobs:
         uses: peter-evans/create-pull-request@v8
         with:
           title: "chore(md5): update Control/stor.spb"
+          base: "main"

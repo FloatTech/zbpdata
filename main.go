@@ -73,7 +73,7 @@ func main() {
 		err = stor.Set("data/"+fn, v)
 		fmt.Println("set", "data/"+fn, "=", hex.EncodeToString(helper.StringToBytes(v)))
 		if err == nil {
-			break
+			continue
 		}
 		panic(err)
 	}

@@ -34,7 +34,6 @@ jobs:
           go run main.go
 
       - name: Commit back
-        if: ${{ inputs.commit_back }}
         continue-on-error: true
         run: |
           git config --local user.name 'github-actions[bot]'
@@ -43,7 +42,6 @@ jobs:
           git commit -m "chore(md5): update Control/stor.spb"
 
       - name: Create Pull Request
-        if: ${{ inputs.commit_back }}
         continue-on-error: true
         uses: peter-evans/create-pull-request@v8
         with:

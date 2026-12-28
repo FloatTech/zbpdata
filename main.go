@@ -9,20 +9,23 @@ import (
 	"flag"
 	"fmt"
 	"io/fs"
-	"net"
 	"os"
 	"strings"
 	"unicode"
 	"unsafe"
 
-	"github.com/FloatTech/floatbox/process"
 	"github.com/fumiama/go-registry"
 	"github.com/wdvxdr1123/ZeroBot/utils/helper"
+)
+
+const (
+	storfilepath = "data/Control/stor.spb"
 )
 
 func main() {
 	c := flag.Bool("c", false, "check repo only")
 	flag.Parse()
+
 	es, err := fs.ReadDir(os.DirFS("./"), ".")
 	if err != nil {
 		panic(err)
@@ -58,38 +61,27 @@ func main() {
 		*(*unsafe.Pointer)(unsafe.Pointer(&md5s[i])) = unsafe.Pointer(&buf)
 		*(*uintptr)(unsafe.Add(unsafe.Pointer(&md5s[i]), unsafe.Sizeof(uintptr(0)))) = uintptr(16)
 	}
-	hosts, err := net.LookupHost("reilia.fumiama.top")
+	data, err := os.ReadFile(storfilepath)
 	if err != nil {
 		panic(err)
 	}
-	for _, h := range hosts {
-		fmt.Println("推送到:", h)
-		r := registry.NewRegedit(net.JoinHostPort(h, "32664"), "", "fumiama", os.Getenv("REILIA_SPS"))
-		err = r.Connect()
-		if err != nil {
-			fmt.Println(err)
-			continue
-		}
-		for i, fn := range files {
-			for c := 0; c < 16; c++ {
-				err = r.Set("data/"+fn, md5s[i])
-				fmt.Println("set", "data/"+fn, "=", hex.EncodeToString(helper.StringToBytes(md5s[i])))
-				if err == nil {
-					break
-				}
-				if c >= 15 {
-					panic("ERROR:" + err.Error() + ", max retry times exceeded")
-				} else {
-					fmt.Println("ERROR:", err, ", retry times:", c)
-				}
-				_ = r.Close()
-				process.SleepAbout1sTo2s()
-				err = r.Connect()
-				if err != nil {
-					panic(err)
-				}
-			}
-		}
-		_ = r.Close()
+	stor, err := registry.NewStorage(data)
+	if err != nil {
+		panic(err)
 	}
+	fmt.Println("已加载现有md5数据")
+	for i, fn := range files {
+		err = stor.Set("data/"+fn, md5s[i])
+		fmt.Println("set", "data/"+fn, "=", hex.EncodeToString(helper.StringToBytes(md5s[i])))
+		if err == nil {
+			break
+		}
+		panic(err)
+	}
+	data, err = stor.Cat()
+	err = os.WriteFile(storfilepath, data, 0644)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("已刷新md5数据")
 }

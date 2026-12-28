@@ -32,3 +32,19 @@ jobs:
           sed -i '1,3d' main.go
           go mod tidy
           go run main.go
+
+      - name: Commit back
+        if: ${{ inputs.commit_back }}
+        continue-on-error: true
+        run: |
+          git config --local user.name 'github-actions[bot]'
+          git config --local user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          git commit -m "chore(md5): update Control/stor.spb"
+
+      - name: Create Pull Request
+        if: ${{ inputs.commit_back }}
+        continue-on-error: true
+        uses: peter-evans/create-pull-request@v8
+        with:
+          title: "chore(md5): update Control/stor.spb"

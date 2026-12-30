@@ -20,8 +20,6 @@ jobs:
           go-version: '1.24'
 
       - name: Run Updater
-        env:
-          REILIA_SPS: ${{ secrets.REILIA_SPS }}
         run: |
           echo "ls ./"
           ls
